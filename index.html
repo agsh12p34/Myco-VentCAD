@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Myco-Vent High-Fidelity CAD Cross-Sections</title>
+    <title>Myco-Vent CAD Cross-Sections</title>
     <!-- Tailwind CSS for robust structural aesthetics -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -39,22 +39,22 @@
         <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-xl">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 text-xs font-semibold bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20">Theoretical Prototype</span>
+                    <span class="px-3 py-1 text-xs font-semibold bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20">Model Prototype</span>
                     <span class="text-xs text-slate-400">Imperial College London - Science in Medicine Myco-Vent</span>
                 </div>
                 <h1 class="text-2xl font-black text-white mt-1">Myco-Vent Vector CAD Diagram Suite</h1>
-                <p class="text-sm text-slate-400 mt-0.5">Interactive structural model, internal mechanics, and thermodynamic airflow dynamics.</p>
+                <p class="text-sm text-slate-400 mt-0.5">Interactive structural model, internal mechanics, and airflow dynamics.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button onclick="switchView('internal')" id="btn-internal" class="px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/20">
                     3. Internal Assembly View
                 </button>
                 <button onclick="switchView('airflow')" id="btn-airflow" class="px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
-                    4. Thermodynamic Airflow (Side)
+                    4. Airflow Dynamics (Side)
                 </button>
                 <button onclick="downloadSVG()" class="px-4 py-2 text-xs font-bold rounded-xl border bg-emerald-600/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-600/20 transition-all flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Export Clean SVG to Poster
+                    Export SVG to Poster
                 </button>
             </div>
         </header>
@@ -66,17 +66,17 @@
             <div class="lg:col-span-1 space-y-4 flex flex-col">
                 <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl flex-1 space-y-4">
                     <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Interactive Model</h2>
-                    <p class="text-xs text-slate-400">Hover over the highlights on the CAD diagram to analyse theoretical tolerances,prices component tasks, and chemistry principles.</p>
+                    <p class="text-xs text-slate-400">Hover over the highlights on the CAD diagram to analyse theoretical tolerances, prices, component tasks, and chemistry principles.</p>
                     
                     <!-- Dynamic Component Cards -->
                     <div id="info-box-default" class="space-y-3">
                         <div class="p-3.5 bg-slate-950/50 rounded-xl border border-slate-800 text-xs">
                             <span class="font-bold text-slate-300 block">General Housing Unit</span>
-                            <span class="text-slate-400 block mt-1">Slick clip-on injection-moulded chassis measuring approx 280mm x 60mm x 55mm. Designed to clip directly onto pre-existing trickle vents in UK homes without drilling.</span>
+                            <span class="text-slate-400 block mt-1"> Smooth clip-on injection-moulded chassis measuring approx 280mm x 60mm x 55mm. (size can vary deending on window size) Designed to clip directly onto pre-existing trickle vents in UK homes without drilling.</span>
                         </div>
                         <div class="p-3.5 bg-slate-950/50 rounded-xl border border-slate-800 text-xs">
                             <span class="font-bold text-slate-300 block">Polypropylene Spore Capture</span>
-                            <span class="text-slate-400 block mt-1">The non-polar mesh utilises friction-induced electrostatic attraction to capture airborne Aspergillus spores (which naturally carry an electronegative charge) without requiring restricted HEPA-grade pressures.</span>
+                            <span class="text-slate-400 block mt-1">By utilising friction to generate electrostatic attraction, the non-polar mesh effectively traps airborne Aspergillus spores. Because these fungal spores naturally possess a net negative charge, they are drawn to the mesh without the need for the high, restrictive pressure drops typically associated with HEPA filters.</span>
                         </div>
                     </div>
 
@@ -84,10 +84,10 @@
                     <div id="info-box-active" class="hidden space-y-3">
                         <div class="p-4 bg-indigo-950/40 rounded-xl border border-indigo-500/30 text-xs">
                             <span id="active-title" class="font-bold text-indigo-300 text-sm block">Component Title</span>
-                            <span id="active-desc" class="text-slate-300 block mt-1.5 leading-relaxed">Dynamic descriptive parameters go here.</span>
+                            <span id="active-desc" class="text-slate-300 block mt-1.5 leading-relaxed"> Descriptive parameters go here.</span>
                             <div class="mt-3 pt-2 border-t border-indigo-500/20 flex justify-between text-[10px] text-indigo-400 font-mono">
-                                <span id="active-spec">Spec: 12V High-Torgue</span>
-                                <span id="active-cost">Est. Cost: £2.00</span>
+                                <span id="active-spec">Servo Motor</span>
+                                <span id="active-cost">Est. Cost: £1.00</span>
                             </div>
                         </div>
                     </div>
@@ -97,7 +97,7 @@
                 <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
                     <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Diagram Styles</h2>
                     <div class="space-y-3 text-xs">
-                        <label class="block text-slate-400">Background Contrast Color</label>
+                        <label class="block text-slate-400">Background Contrast Colour</label>
                         <div class="flex gap-2 mt-1">
                             <button onclick="changeBackground('#0f172a')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-700 hover:ring-2 hover:ring-indigo-500"></button>
                             <button onclick="changeBackground('#ffffff')" class="w-6 h-6 rounded-full bg-white border border-slate-300 hover:ring-2 hover:ring-indigo-500"></button>
@@ -295,11 +295,11 @@
                 title: "Micro-Sensor Array (DHT22 Variant)",
                 desc: "Measures localized relative humidity (RH) and temperatures. Highly accurate within ±2% tolerances. Triggers automatic opening instructions when indoor humidity surpasses 60% threshold.",
                 spec: "Tolerance: ±2% RH",
-                cost: "Est. Cost: £5.00"
+                cost: "Est. Cost: £1.20"
             },
             servo: {
                 title: "Precision SG90 Servo Actuator",
-                desc: "Micro-servo geared drive designed for low power consumption. Interlinked with sliding shutter to govern ventilation cycles automatically based on microcontroller instructions.",
+                desc: "Micro-servo geared drive designed for low power consumption. Interlinked with sliding shutter to start ventilation cycles automatically based on microcontroller instructions.",
                 spec: "Torque: 1.8 kg/cm",
                 cost: "Est. Cost: £2.00"
             },
@@ -311,25 +311,25 @@
             },
             filter: {
                 title: "Electrostatic Polypropylene Mesh",
-                desc: "Washable non-polar synthetic mesh. Friction charges generate high electrostatic gradients that pull mold allergens, pollen, and Aspergillus spores firmly out of the incoming clean air track.",
+                desc: "Washable non-polar synthetic mesh. Friction charges generate high electrostatic gradients that pull mould allergens, pollen, and Aspergillus spores firmly out of the incoming clean air draught.",
                 spec: "Spore Retention: ~92%",
                 cost: "Est. Cost: £3.00"
             },
             ble: {
                 title: "ESP32-Based BLE Board",
-                desc: "Combines 2.4 GHz RF components, data logs, and flash memory. Broadcasts humidity metrics and historical vent events directly to the user's mobile app via Bluetooth.",
+                desc: "Combines 2.4 GHz RF components, data logs, and flash memory. Broadcasts humidity data and  vent open/close status directly to the user's mobile app via Bluetooth.",
                 spec: "Chipset: ESP32-WROOM-32",
-                cost: "Est. Cost: £5.00"
+                cost: "Est. Cost: £2.20"
             },
             battery: {
                 title: "Li-Ion Energy Reservoir",
-                desc: "Powers the active electronics suite. Recharged periodically via standard USB protocols. Highly efficient trickle storage designed for long operational lives.",
-                spec: "Capacity: 1200mAh",
-                cost: "Est. Cost: £2.00"
+                desc: "Powers the active electronics suite. Recharged periodically via standard USB protocols. Function of the vent allows for most efficient use of battery.",
+                spec: "Capacity: 1000mAh",
+                cost: "Est. Cost: £1.80"
             },
             'side-filter': {
                 title: "Filter Interface Profile",
-                desc: "Cross-sectional layout showing incoming high-velocity clean air tracking through the electrostatic grids. Particles are systematically polarized and held in the mesh pores.",
+                desc: "Cross-sectional layout showing incoming high-velocity clean air coming in through the electrostatic grids. Particles are systematically polarized and held in the mesh pores.",
                 spec: "Pore Size: ~20 microns",
                 cost: "Est. Cost: £3.00"
             },
