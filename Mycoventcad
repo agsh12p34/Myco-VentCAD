@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Myco-Vent High-Fidelity CAD Cross-Sections</title>
+    <!-- Tailwind CSS for robust structural aesthetics -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        /* Custom scrollbar styling for technical dashboard feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .glow-hover:hover {
+            filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.6));
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="w-full max-w-6xl space-y-6">
+        <!-- Header Controls -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-xl">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 text-xs font-semibold bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20">Theoretical Prototype</span>
+                    <span class="text-xs text-slate-400">Imperial College London - Science in Medicine Myco-Vent</span>
+                </div>
+                <h1 class="text-2xl font-black text-white mt-1">Myco-Vent Vector CAD Diagram Suite</h1>
+                <p class="text-sm text-slate-400 mt-0.5">Interactive structural model, internal mechanics, and thermodynamic airflow dynamics.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchView('internal')" id="btn-internal" class="px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/20">
+                    3. Internal Assembly View
+                </button>
+                <button onclick="switchView('airflow')" id="btn-airflow" class="px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                    4. Thermodynamic Airflow (Side)
+                </button>
+                <button onclick="downloadSVG()" class="px-4 py-2 text-xs font-bold rounded-xl border bg-emerald-600/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-600/20 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Export Clean SVG to Poster
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Left Panel: Legend & Component Info -->
+            <div class="lg:col-span-1 space-y-4 flex flex-col">
+                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl flex-1 space-y-4">
+                    <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Interactive Model</h2>
+                    <p class="text-xs text-slate-400">Hover over the highlights on the CAD diagram to analyse theoretical tolerances,prices component tasks, and chemistry principles.</p>
+                    
+                    <!-- Dynamic Component Cards -->
+                    <div id="info-box-default" class="space-y-3">
+                        <div class="p-3.5 bg-slate-950/50 rounded-xl border border-slate-800 text-xs">
+                            <span class="font-bold text-slate-300 block">General Housing Unit</span>
+                            <span class="text-slate-400 block mt-1">Slick clip-on injection-moulded chassis measuring approx 280mm x 60mm x 55mm. Designed to clip directly onto pre-existing trickle vents in UK homes without drilling.</span>
+                        </div>
+                        <div class="p-3.5 bg-slate-950/50 rounded-xl border border-slate-800 text-xs">
+                            <span class="font-bold text-slate-300 block">Polypropylene Spore Capture</span>
+                            <span class="text-slate-400 block mt-1">The non-polar mesh utilises friction-induced electrostatic attraction to capture airborne Aspergillus spores (which naturally carry an electronegative charge) without requiring restricted HEPA-grade pressures.</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Info Cards (Controlled via Hover Actions) -->
+                    <div id="info-box-active" class="hidden space-y-3">
+                        <div class="p-4 bg-indigo-950/40 rounded-xl border border-indigo-500/30 text-xs">
+                            <span id="active-title" class="font-bold text-indigo-300 text-sm block">Component Title</span>
+                            <span id="active-desc" class="text-slate-300 block mt-1.5 leading-relaxed">Dynamic descriptive parameters go here.</span>
+                            <div class="mt-3 pt-2 border-t border-indigo-500/20 flex justify-between text-[10px] text-indigo-400 font-mono">
+                                <span id="active-spec">Spec: 12V High-Torgue</span>
+                                <span id="active-cost">Est. Cost: £2.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Design Controls for the Poster Export -->
+                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                    <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Diagram Styles</h2>
+                    <div class="space-y-3 text-xs">
+                        <label class="block text-slate-400">Background Contrast Color</label>
+                        <div class="flex gap-2 mt-1">
+                            <button onclick="changeBackground('#0f172a')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-700 hover:ring-2 hover:ring-indigo-500"></button>
+                            <button onclick="changeBackground('#ffffff')" class="w-6 h-6 rounded-full bg-white border border-slate-300 hover:ring-2 hover:ring-indigo-500"></button>
+                            <button onclick="changeBackground('#f3f4f6')" class="w-6 h-6 rounded-full bg-gray-100 border border-slate-300 hover:ring-2 hover:ring-indigo-500"></button>
+                            <button onclick="changeBackground('transparent')" class="w-6 h-6 rounded-full bg-slate-700/50 border border-dashed border-slate-500 hover:ring-2 hover:ring-indigo-500" title="Transparent Background for Poster Insertion"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: The SVG Canvas -->
+            <div class="lg:col-span-3 bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl p-6 flex items-center justify-center min-h-[500px] relative transition-all duration-300" id="canvas-container">
+                
+                <!-- View 1: Detailed Internal Cross-Section Assembly -->
+                <svg id="svg-internal" class="w-full h-auto max-w-[800px]" viewBox="0 0 800 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Grid background for technical engineering look -->
+                    <defs>
+                        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+                        </pattern>
+                        <linearGradient id="metal-grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#94a3b8"/>
+                            <stop offset="50%" stop-color="#64748b"/>
+                            <stop offset="100%" stop-color="#475569"/>
+                        </linearGradient>
+                        <linearGradient id="servo-grad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid)" />
+
+                    <!-- Outer Polycarbonate Chassis (Structural Bounds) -->
+                    <rect x="40" y="60" width="720" height="220" rx="16" fill="#1e293b" stroke="#475569" stroke-width="3" stroke-dasharray="0" opacity="0.9"/>
+                    <!-- Inner compartment divides -->
+                    <line x1="220" y1="60" x2="220" y2="280" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="420" y1="60" x2="420" y2="280" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="600" y1="60" x2="600" y2="280" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+
+                    <!-- Component A: Micro-Sensor Array (DHT22 Variant) -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('sensor')" onmouseout="hideDetails()">
+                        <rect x="60" y="80" width="60" height="70" rx="8" fill="#38bdf8" fill-opacity="0.15" stroke="#38bdf8" stroke-width="2"/>
+                        <!-- Sensor Grid mesh patterns -->
+                        <rect x="70" y="90" width="40" height="35" rx="4" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+                        <line x1="80" y1="90" x2="80" y2="125" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="90" y1="90" x2="90" y2="125" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="100" y1="90" x2="100" y2="125" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="70" y1="100" x2="110" y2="100" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="70" y1="110" x2="110" y2="110" stroke="#0f172a" stroke-width="1"/>
+                        <!-- Connection lines to mainboard -->
+                        <path d="M 90 150 L 90 250 L 620 250" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                        <!-- Floating Pointer Dot -->
+                        <circle cx="90" cy="115" r="4" fill="#38bdf8"/>
+                    </g>
+
+                    <!-- Component B: Servo Motor Actuator -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('servo')" onmouseout="hideDetails()">
+                        <rect x="60" y="180" width="130" height="70" rx="6" fill="url(#servo-grad)" stroke="#64748b" stroke-width="1.5"/>
+                        <!-- Gear box assembly details -->
+                        <rect x="170" y="195" width="20" height="40" rx="2" fill="#94a3b8" stroke="#cbd5e1"/>
+                        <circle cx="180" cy="215" r="8" fill="#475569" stroke="#94a3b8"/>
+                        <!-- Rotating arm connector -->
+                        <line x1="180" y1="215" x2="210" y2="215" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="210" cy="215" r="4" fill="#f97316"/>
+                    </g>
+
+                    <!-- Component C: Sliding Shutter Mechanism (Wired to servo arm) -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('shutter')" onmouseout="hideDetails()">
+                        <!-- Track rails -->
+                        <line x1="210" y1="215" x2="410" y2="215" stroke="#f97316" stroke-width="2" stroke-dasharray="2 2"/>
+                        <!-- The Shutter Plate itself -->
+                        <rect x="230" y="205" width="160" height="20" rx="4" fill="#f97316" fill-opacity="0.8" stroke="#ea580c" stroke-width="2"/>
+                        <!-- Direction indicator arrows -->
+                        <path d="M 270 215 L 260 215 M 265 210 L 260 215 L 265 220" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <path d="M 350 215 L 360 215 M 355 210 L 360 215 L 355 220" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Component D: Polypropylene Electrostatic Spore Filter -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('filter')" onmouseout="hideDetails()">
+                        <rect x="440" y="80" width="140" height="150" rx="8" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-width="2"/>
+                        <!-- Zigzag mesh structures (high fidelity look) -->
+                        <path d="M 450 90 L 470 220 L 490 90 L 510 220 L 530 90 L 550 220 L 570 90" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 455 90 L 475 220 L 495 90 L 515 220 L 535 90 L 555 220 L 575 90" fill="none" stroke="#10b981" stroke-dasharray="3 3" stroke-width="1" opacity="0.6"/>
+                    </g>
+
+                    <!-- Component E: BLE Control Microprocessor & BLE Radio Board -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('ble')" onmouseout="hideDetails()">
+                        <rect x="620" y="80" width="110" height="110" rx="8" fill="#6366f1" fill-opacity="0.15" stroke="#6366f1" stroke-width="2"/>
+                        <!-- Controller tracks & processor chip visual -->
+                        <rect x="645" y="105" width="60" height="60" rx="4" fill="#312e81" stroke="#6366f1" stroke-width="1.5"/>
+                        <rect x="660" y="120" width="30" height="30" rx="2" fill="#0f172a" stroke="#818cf8" stroke-width="1"/>
+                        <!-- Antenna pattern track -->
+                        <path d="M 625 90 L 635 90 L 635 120 L 625 120" stroke="#818cf8" stroke-width="1.5" fill="none"/>
+                    </g>
+
+                    <!-- Component F: Battery Compartment (Powers Microcontroller) -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('battery')" onmouseout="hideDetails()">
+                        <rect x="620" y="210" width="110" height="50" rx="6" fill="#22c55e" fill-opacity="0.15" stroke="#22c55e" stroke-width="2"/>
+                        <!-- Battery nodes and container -->
+                        <rect x="630" y="220" width="80" height="30" rx="4" fill="#15803d" stroke="#22c55e"/>
+                        <rect x="710" y="230" width="8" height="10" rx="1" fill="#22c55e"/>
+                    </g>
+
+                    <!-- Stale Air & Airflow Arrow Injections -->
+                    <!-- RED STALE AIR EXITING -->
+                    <path d="M 160 110 C 220 110, 240 160, 280 160" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)" fill="none" stroke-dasharray="5 5" opacity="0.6"/>
+                    <!-- GREEN CLEAN AIR ENTERING -->
+                    <path d="M 510 160 C 510 240, 560 260, 600 260" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" fill="none" opacity="0.6"/>
+
+                    <!-- Standard Tooltip Markers and labels -->
+                    <text x="60" y="50" fill="#cbd5e1" font-size="11" font-weight="bold">HUMIDITY SENSOR</text>
+                    <text x="60" y="270" fill="#cbd5e1" font-size="11" font-weight="bold">SERVO MOTOR</text>
+                    <text x="440" y="50" fill="#cbd5e1" font-size="11" font-weight="bold">ELECTROSTATIC FILTER MESH</text>
+                    <text x="620" y="50" fill="#cbd5e1" font-size="11" font-weight="bold">BLE PROCESSOR</text>
+                </svg>
+
+                <!-- View 2: High-Fidelity Airflow Dynamics (Side Cross-Section) -->
+                <svg id="svg-airflow" class="w-full h-auto max-w-[800px] hidden" viewBox="0 0 800 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="url(#grid)" />
+
+                    <!-- Wall Structure representation -->
+                    <rect x="250" y="30" width="80" height="120" fill="#334155" stroke="#475569" stroke-width="2"/>
+                    <rect x="250" y="230" width="80" height="120" fill="#334155" stroke="#475569" stroke-width="2"/>
+                    <text x="260" y="100" fill="#94a3b8" font-size="11" font-weight="bold">WINDOW</text>
+                    <text x="260" y="300" fill="#94a3b8" font-size="11" font-weight="bold">FRAME</text>
+
+                    <!-- Trickle Vent Channel boundaries -->
+                    <line x1="250" y1="150" x2="330" y2="150" stroke="#475569" stroke-width="2"/>
+                    <line x1="250" y1="230" x2="330" y2="230" stroke="#475569" stroke-width="2"/>
+
+                    <!-- Mounted Vent Housing (Clipped outside-inside) -->
+                    <rect x="180" y="130" width="220" height="120" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+
+                    <!-- The Filter Mesh (Sitting vertically in the channel) -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('side-filter')" onmouseout="hideDetails()">
+                        <rect x="235" y="140" width="25" height="100" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/>
+                        <!-- Internal cross-pattern mesh texture -->
+                        <line x1="235" y1="150" x2="260" y2="170" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="235" y1="170" x2="260" y2="190" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="235" y1="190" x2="260" y2="210" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="235" y1="210" x2="260" y2="230" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="260" y1="150" x2="235" y2="170" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="260" y1="170" x2="235" y2="190" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="260" y1="190" x2="235" y2="210" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="260" y1="210" x2="235" y2="230" stroke="#10b981" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Motorized sliding shutter plate -->
+                    <g class="cursor-pointer glow-hover" onmouseover="showDetails('side-shutter')" onmouseout="hideDetails()">
+                        <rect x="315" y="145" width="12" height="70" rx="2" fill="#f97316" fill-opacity="0.9" stroke="#ea580c" stroke-width="1.5"/>
+                        <!-- Shutter track paths -->
+                        <line x1="321" y1="135" x2="321" y2="245" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>
+                    </g>
+
+                    <!-- Cold, filtered air entering (Clean blue arrows) -->
+                    <path d="M 80 190 L 220 190" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 210 185 L 220 190 L 210 195" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    
+                    <path d="M 80 160 C 130 160, 150 170, 220 170" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 210 165 L 220 170 L 210 175" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+                    <!-- Warm damp air exiting (Stale Red wavy lines escaping outwards) -->
+                    <path d="M 520 200 C 440 200, 390 195, 360 195" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 370 190 L 360 195 L 370 200" stroke="#ef4444" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+                    <!-- Airborne Spores (Green floating allergen spheres getting blocked) -->
+                    <g opacity="0.8">
+                        <!-- Spore 1 -->
+                        <circle cx="100" cy="140" r="7" fill="#22c55e" stroke="#15803d"/>
+                        <line x1="100" y1="130" x2="100" y2="150" stroke="#15803d" stroke-width="1"/>
+                        <line x1="90" y1="140" x2="110" y2="140" stroke="#15803d" stroke-width="1"/>
+                        <!-- Spore 2 trapped directly on mesh filter -->
+                        <circle cx="230" cy="175" r="5" fill="#22c55e" stroke="#15803d"/>
+                        <!-- Spore 3 -->
+                        <circle cx="130" cy="215" r="8" fill="#22c55e" stroke="#15803d"/>
+                        <line x1="130" y1="205" x2="130" y2="225" stroke="#15803d" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Annotation overlays -->
+                    <text x="50" y="80" fill="#94a3b8" font-size="12" font-weight="black">OUTDOOR ENVIRONMENT</text>
+                    <text x="440" y="80" fill="#94a3b8" font-size="12" font-weight="black">INDOOR ROOM SPACE</text>
+
+                    <text x="245" y="130" fill="#10b981" font-size="10" font-weight="bold">MESH</text>
+                    <text x="310" y="130" fill="#f97316" font-size="10" font-weight="bold">SHUTTER</text>
+                </svg>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Utilities for Interactive Legend -->
+    <script>
+        const details = {
+            sensor: {
+                title: "Micro-Sensor Array (DHT22 Variant)",
+                desc: "Measures localized relative humidity (RH) and temperatures. Highly accurate within ±2% tolerances. Triggers automatic opening instructions when indoor humidity surpasses 60% threshold.",
+                spec: "Tolerance: ±2% RH",
+                cost: "Est. Cost: £5.00"
+            },
+            servo: {
+                title: "Precision SG90 Servo Actuator",
+                desc: "Micro-servo geared drive designed for low power consumption. Interlinked with sliding shutter to govern ventilation cycles automatically based on microcontroller instructions.",
+                spec: "Torque: 1.8 kg/cm",
+                cost: "Est. Cost: £2.00"
+            },
+            shutter: {
+                title: "Thermal-Lined Shutter Mechanism",
+                desc: "Sliding mechanical barrier. Closes flat to seal trickle vent gaps during high outdoor moisture levels, locking heat inside and preventing cold bridge draft spikes.",
+                spec: "Material: ABS Polycarbonate",
+                cost: "Est. Cost: £1.50"
+            },
+            filter: {
+                title: "Electrostatic Polypropylene Mesh",
+                desc: "Washable non-polar synthetic mesh. Friction charges generate high electrostatic gradients that pull mold allergens, pollen, and Aspergillus spores firmly out of the incoming clean air track.",
+                spec: "Spore Retention: ~92%",
+                cost: "Est. Cost: £3.00"
+            },
+            ble: {
+                title: "ESP32-Based BLE Board",
+                desc: "Combines 2.4 GHz RF components, data logs, and flash memory. Broadcasts humidity metrics and historical vent events directly to the user's mobile app via Bluetooth.",
+                spec: "Chipset: ESP32-WROOM-32",
+                cost: "Est. Cost: £5.00"
+            },
+            battery: {
+                title: "Li-Ion Energy Reservoir",
+                desc: "Powers the active electronics suite. Recharged periodically via standard USB protocols. Highly efficient trickle storage designed for long operational lives.",
+                spec: "Capacity: 1200mAh",
+                cost: "Est. Cost: £2.00"
+            },
+            'side-filter': {
+                title: "Filter Interface Profile",
+                desc: "Cross-sectional layout showing incoming high-velocity clean air tracking through the electrostatic grids. Particles are systematically polarized and held in the mesh pores.",
+                spec: "Pore Size: ~20 microns",
+                cost: "Est. Cost: £3.00"
+            },
+            'side-shutter': {
+                title: "Telescopic Sliding Shutter Profile",
+                desc: "Side view demonstrating open and closed positions. Moves vertically on tracks to block moisture spikes, preserving internal warmth during freezing outdoor climates.",
+                spec: "Action: Auto Servo Driven",
+                cost: "Est. Cost: £1.50"
+            }
+        };
+
+        function showDetails(key) {
+            const data = details[key];
+            if (!data) return;
+            
+            document.getElementById('info-box-default').classList.add('hidden');
+            const activeBox = document.getElementById('info-box-active');
+            activeBox.classList.remove('hidden');
+
+            document.getElementById('active-title').innerText = data.title;
+            document.getElementById('active-desc').innerText = data.desc;
+            document.getElementById('active-spec').innerText = data.spec;
+            document.getElementById('active-cost').innerText = data.cost;
+        }
+
+        function hideDetails() {
+            document.getElementById('info-box-active').classList.add('hidden');
+            document.getElementById('info-box-default').classList.remove('hidden');
+        }
+
+        function switchView(view) {
+            const internal = document.getElementById('svg-internal');
+            const airflow = document.getElementById('svg-airflow');
+            const btnInternal = document.getElementById('btn-internal');
+            const btnAirflow = document.getElementById('btn-airflow');
+
+            if (view === 'internal') {
+                internal.classList.remove('hidden');
+                airflow.classList.add('hidden');
+                
+                btnInternal.className = "px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/20";
+                btnAirflow.className = "px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+            } else {
+                airflow.classList.remove('hidden');
+                internal.classList.add('hidden');
+
+                btnAirflow.className = "px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/20";
+                btnInternal.className = "px-4 py-2 text-xs font-bold rounded-xl border transition-all duration-200 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+            }
+        }
+
+        function changeBackground(color) {
+            const container = document.getElementById('canvas-container');
+            if (color === 'transparent') {
+                container.style.backgroundColor = 'transparent';
+                container.style.borderColor = '#475569';
+                container.style.borderStyle = 'dashed';
+            } else {
+                container.style.backgroundColor = color;
+                container.style.borderColor = '#1e293b';
+                container.style.borderStyle = 'solid';
+            }
+        }
+
+        function downloadSVG() {
+            // Grab whichever SVG is currently active/visible on the screen
+            const isInternal = !document.getElementById('svg-internal').classList.contains('hidden');
+            const activeSvgId = isInternal ? 'svg-internal' : 'svg-airflow';
+            const svgElement = document.getElementById(activeSvgId).cloneNode(true);
+            
+            // Clean grid elements before exporting if using a transparent canvas
+            const containerColor = document.getElementById('canvas-container').style.backgroundColor;
+            if (containerColor === 'transparent') {
+                const gridRect = svgElement.querySelector('rect[fill="url(#grid)"]');
+                if (gridRect) gridRect.remove();
+            }
+
+            const svgString = new XMLSerializer().serializeToString(svgElement);
+            const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = isInternal ? 'myco_vent_internal_cross_section.svg' : 'myco_vent_airflow_dynamics.svg';
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
